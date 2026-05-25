@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Version History</title>
+</head>
+<body>
+    <h1>Version History - {{ unit.UnitName }}</h1>
+    {% if snapshots %}
+    <table border="1">
+        <tr>
+            <th>Date Saved</th>
+            <th>Unit Name</th>
+            <th>Description</th>
+            <th>Action</th>
+        </tr>
+        {% for snapshot in snapshots %}
+        <tr>
+            <td>{{ snapshot.CreatedAt }}</td>
+            <td>{{ snapshot.parsed_name }}</td>
+            <td>{{ snapshot.parsed_desc }}</td>
+            <td><a href="/restore/{{ snapshot.id }}/">Restore</a></td>
+        </tr>
+        {% endfor %}
+    </table>
+    {% else %}
+    <p>No history yet. Edit the unit to create a snapshot.</p>
+    {% endif %}
+    <br>
+    <a href="/">Back to home</a>
+</body>
+</html>

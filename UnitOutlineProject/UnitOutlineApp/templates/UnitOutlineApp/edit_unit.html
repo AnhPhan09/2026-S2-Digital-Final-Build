@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Edit Unit</title>
+    <style>
+        .container {
+            display: flex;
+            gap: 40px;
+        }
+
+        .edit-box {
+            flex: 1;
+        }
+
+        .preview-box {
+            flex: 1;
+            border: 1px solid black;
+            padding: 20px;
+        }
+
+        table {
+            border-collapse: collapse;
+        }
+
+        td, th {
+            padding: 5px;
+        }
+    </style>
+</head>
+<body>
+    <h1>Edit Unit</h1>
+    <div class="container">
+        <div class="edit-box">
+            <form method="post">
+                {% csrf_token %}
+                {{ form.as_p }}
+                <h3>Assessment Tasks</h3>
+                {{ formset.management_form }}
+                <table>
+                    <tr>
+                        <th>Task Name</th>
+                        <th>Due Date</th>
+                        <th>Weight %</th>
+                        <th>Delete</th>
+                    </tr>
+                    {% for task_form in formset %}
+                    <tr>
+                        <td>{{ task_form.TaskName }}</td>
+                        <td>{{ task_form.DueDate }}</td>
+                        <td>{{ task_form.Weight }}</td>
+                        <td>{{ task_form.DELETE }}</td>
+                        {{ task_form.id }}
+                    </tr>
+                    {% endfor %}
+                </table>
+
+                {% if classes %}
+                <h3>Apply changes to these classes</h3>
+                <p><small>Tick the classes you want this unit update to apply to.</small></p>
+                {% for class in classes %}
+                <label>
+                    <input type="checkbox" name="selected_classes" value="{{ class.id }}" checked>
+                    {{ class.ClassName }} {% if class.Teacher %}({{ class.Teacher.Name }}){% endif %}
+                </label><br>
+                {% endfor %}
+                {% endif %}
+
+                <br>
+                <button type="submit">Save Changes</button>
+            </form>
+            <br>
+            <a href="/">Back to home</a>
+        </div>
+        <div class="preview-box">
+            <h2 id="preview-name">{{ unit.UnitName }}</h2>
+            <p id="preview-code">{{ unit.UnitCode }}</p>
+            <p id="preview-desc">{{ unit.Description }}</p>
+            <h3>Assessment Tasks</h3>
+            <ul id="preview-tasks"></ul>
+        </div>
+    </div>
+    <script>
+        const unitId = {{ unit.id }};
+        let debounceTimer;
+
+        function sendAjaxPreview() {
+            clearTimeout(debounceTimer);
+            debounceTimer = setTimeout(function () {
+                const form = document.querySelector('form');
+                const formData = new FormData(form);
+
+                fetch('/preview/' + unitId + '/', {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRFToken': form.querySelector('[name=csrfmiddlewaretoken]').value,
+                    },
+                    body: formData,
+                })
+                .then(response => response.json())
+                .then(data => {
+                    document.getElementById('preview-name').innerText = data.UnitName || '';
+                    document.getElementById('preview-code').innerText = data.UnitCode || '';
+                    document.getElementById('preview-desc').innerText = data.Description || '';
+
+                    const list = document.getElementById('preview-tasks');
+                    list.innerHTML = '';
+                    (data.tasks || []).forEach(function (task) {
+                        const li = document.createElement('li');
+                        li.innerText = task.TaskName + ' - Due: ' + (task.DueDate || 'N/A') + ' - Weight: ' + task.Weight + '%';
+                        list.appendChild(li);
+                    });
+                });
+            }, 300);
+        }
+
+        document.querySelectorAll('input, select, textarea').forEach(function (input) {
+            input.addEventListener('input', sendAjaxPreview);
+            input.addEventListener('change', sendAjaxPreview);
+        });
+
+        sendAjaxPreview();
+    </script>
+</body>
+</html>

@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Confirm Restore</title>
+</head>
+<body>
+    <h1>Restore Snapshot?</h1>
+    <p>You are about to restore <strong>{{ unit.UnitName }}</strong> to a previous state:</p>
+    <ul>
+        <li><strong>Unit Name:</strong> {{ snapshot.parsed_name }}</li>
+        <li><strong>Description:</strong> {{ snapshot.parsed_desc }}</li>
+        <li><strong>Saved at:</strong> {{ snapshot.CreatedAt }}</li>
+    </ul>
+    <p>This will overwrite the current unit data. This cannot be undone.</p>
+    <form method="post">
+        {% csrf_token %}
+        <button type="submit">Yes, Restore</button>
+        <a href="/history/{{ unit.id }}/">Cancel</a>
+    </form>
+</body>
+</html>

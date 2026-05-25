@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Unit Outlines</title>
+</head>
+<body>
+    <h1>Unit Outlines</h1>
+    <a href="/add/">Add New Unit</a>
+    <br><br>
+    {% if units %}
+    <table border="1">
+        <tr>
+            <th>Unit Code</th>
+            <th>Unit Name</th>
+            <th>Actions</th>
+        </tr>
+        {% for unit in units %}
+        <tr>
+            <td>{{ unit.UnitCode }}</td>
+            <td>{{ unit.UnitName }}</td>
+            <td>
+                <a href="/edit/{{ unit.id }}/">Edit</a> |
+                <a href="/history/{{ unit.id }}/">Version History</a>
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+    {% else %}
+    <p>No units yet.</p>
+    {% endif %}
+</body>
+</html>

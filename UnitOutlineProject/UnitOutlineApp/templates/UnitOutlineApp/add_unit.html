@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Add Unit</title>
+</head>
+<body>
+    <h1>Add New Unit</h1>
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit">Save Unit</button>
+    </form>
+    <br>
+    <a href="/">Back to home</a>
+</body>
+</html>
